@@ -6,78 +6,60 @@
 /*   By: abdelahm <abdelahm@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2025/12/28 15:53:49 by abdelahm          #+#    #+#             */
-/*   Updated: 2026/01/21 16:21:14 by abdelahm         ###   ########.fr       */
+/*   Updated: 2026/01/26 17:58:33 by abdelahm         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "ft_printf.h"
 
-int	format(char spec, va_list arg)
+static int	print_pointer(va_list *arg)
 {
-	int	count;
+	void	*p;
 
-	count = 0;
-	if ((spec) == 'c')
-		count += ft_putchar(va_arg(arg, int));
-	if ((spec) == 'd' || (spec) == 'i')
-		count += ft_putnbr(va_arg(arg, int));
-	if ((spec) == 'u')
-		count += ft_putnbr(va_arg(arg, unsigned int));
-	if ((spec) == 's')
-		count += ft_putstr(va_arg(arg, char*));
-	if ((spec) == 'X' || (spec) == 'x')
-	{
-		if (spec == 'X')
-		{
-			
-		}
+	p = va_arg(*arg, void *);
+	if (!p)
+		return (ft_putstr("(nil)"));
+	return (ft_puthex((unsigned long)p, 'p'));
+}
 
-	}
-
-	return (count);
+int	format(char spec, va_list *arg)
+{
+	if (spec == 'c')
+		return (ft_putchar(va_arg(*arg, int)));
+	if (spec == 'd' || spec == 'i')
+		return (ft_putnbr(va_arg(*arg, int)));
+	if (spec == 'u')
+		return (ft_putunsigned(va_arg(*arg, unsigned int)));
+	if (spec == 's')
+		return (ft_putstr(va_arg(*arg, char *)));
+	if (spec == 'p')
+		return (print_pointer(arg));
+	if (spec == 'x' || spec == 'X')
+		return (ft_puthex(va_arg(*arg, unsigned int), spec));
+	if (spec == '%')
+		return (ft_putchar('%'));
+	return (ft_putchar('%') + ft_putchar(spec));
 }
 
 int	ft_printf(const char *str, ...)
 {
 	va_list	arg;
-	int			count;
+	int		count;
 
 	count = 0;
 	va_start(arg, str);
-	while (*str != '\0')
+	while (*str)
 	{
 		if (*str == '%')
-			count += format(*(++str), arg);
+		{
+			str++;
+			if (*str)
+				count += format(*str, &arg);
+		}
 		else
 			count += write(1, str, 1);
-		*str++;
+		str++;
 	}
-	return(count);
-}
-// int	ft_printf(const char *strt, ...)
-// {
-// 	va_list			args;
-// 	int				count;
-
-// 	count = 0;
-// 	va_start(args, strt);
-
-// 	while (*strt != '\0')
-// 	{
-// 		if (*strt == '%')
-// 			count += print_format(*(++strt), args);
-// 		else
-// 			count +=write(1, strt, 1);
-// 		++strt;
-// 	}
-// 	va_end(args);
-// 	return(count);
-// }
-
-
-int main(void)
-{
-	// ft_printf("hello my name is Aboud and i'm 1000 years old\n");
-	ft_printf(" My name is %s ,the first letter of my name is %c and i'm %d years old\n", "Aboud",'A', 1000);
-
+	va_end(arg);
+	return (count);
 }

@@ -6,36 +6,41 @@
 #    By: abdelahm <abdelahm@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2025/12/28 16:22:28 by abdelahm          #+#    #+#              #
-#    Updated: 2026/01/21 12:27:58 by abdelahm         ###   ########.fr        #
+#    Updated: 2026/01/23 16:07:27 by abdelahm         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
-NAME  = libftprintf.a
-LIBFT = ../Libft/libft.a
-FLAGS = -Werror -Wextra -Wall
-SOURCE = ft_printf.c ft_utils.c /
+NAME    = libftprintf.a
+LIBFT_DIR = Libft
+LIBFT   = $(LIBFT_DIR)/libft.a
 
-OBJECT = $(SOURCE: .c=.o)
+CC      = cc
+CFLAGS  = -Wall -Wextra -Werror
 
-all: $(NAME)
+SRC     = ft_printf.c ft_utils.c
+OBJ     = $(SRC:.c=.o)
 
-.PHONY: all, clean, fclean, re
+.PHONY: all clean fclean re
 
-$(NAME): $(OBJECT)
-@ar rc $(NAME) $(OBJECT)
-@echo "$(NAME) is created"
-@ranlib $(NAME)
-@echo "$(NAME) is indexed"
+all: $(LIBFT) $(NAME)
 
-%.o: %.cc
-@cc $(FLAG) -c $< -o $@
+$(LIBFT):
+	@$(MAKE) -C $(LIBFT_DIR)
+
+$(NAME): $(OBJ)
+	@cp $(LIBFT) $(NAME)
+	@ar rcs $(NAME) $(OBJ)
+	@echo "$(NAME) created successfully"
+
+%.o: %.c
+	@$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-@rm -f $(OBJECT)
-@echo "OBJECT files is deleted"
+	@rm -f $(OBJ)
+	@$(MAKE) -C $(LIBFT_DIR) clean
 
 fclean: clean
-@rm -f $(NAME)
-@echo "$(NAME) file is deleted"
+	@rm -f $(NAME)
+	@$(MAKE) -C $(LIBFT_DIR) fclean
 
 re: fclean all
